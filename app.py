@@ -35,13 +35,13 @@ col1.metric("Synthetic records", f"{len(frame):,}")
 col2.metric("Positive labels", f"{frame['elevated_risk'].mean():.1%}")
 col3.metric("Inputs", str(len(FEATURES)))
 with st.expander("Show sample records"):
-    st.dataframe(frame.head(12), use_container_width=True)
+    st.dataframe(frame.head(12), width="stretch")
 
 st.subheader("Compare models on a held-out split")
 comparison = pd.DataFrame(
     [{"Model": result.name, **result.metrics} for result in results]
 ).set_index("Model")
-st.dataframe(comparison.style.format("{:.3f}"), use_container_width=True)
+st.dataframe(comparison.style.format("{:.3f}"), width="stretch")
 st.caption("The test split is held out from fitting. Threshold is 0.50. Metrics are for this synthetic sample only.")
 
 selected_name = st.selectbox("Inspect model", [result.name for result in results])
@@ -51,7 +51,7 @@ with cm1:
     st.markdown("**Confusion matrix**")
     st.dataframe(
         pd.DataFrame(selected.matrix, index=["Actual typical", "Actual elevated"], columns=["Predicted typical", "Predicted elevated"]),
-        use_container_width=True,
+        width="stretch",
     )
 with cm2:
     st.markdown("**Precision and recall**")
@@ -80,5 +80,6 @@ if submitted:
     st.metric("Model score for the synthetic elevated-risk label", f"{score:.1%}")
     st.caption("This is a model probability for the invented label, not a real-world fraud probability.")
     st.markdown("**Simple local comparison to reference inputs**")
-    st.dataframe(explain_prediction(selected.pipeline, row), use_container_width=True)
+    st.dataframe(explain_prediction(selected.pipeline, row), width="stretch")
     st.caption("Each row changes one input to a neutral reference and compares the score. This is not causal and is not a formal feature attribution method.")
+

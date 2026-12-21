@@ -11,7 +11,7 @@ A beginner-friendly machine learning project that scores synthetic payment trans
 - How to split data before fitting preprocessing
 - How to build a scikit-learn pipeline for categorical and numeric features
 - How to compare precision, recall, F1, and average precision
-- How to interpret a model with permutation importance and local feature contributions
+- How to compare one input at a time with a neutral reference and interpret the resulting score change
 
 ## Run locally
 
@@ -60,3 +60,4 @@ Adjust the wording to match exactly what you implemented and can explain. Do not
 ## License
 
 MIT. See `LICENSE`.
+

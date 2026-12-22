@@ -1,6 +1,6 @@
 # Transaction Risk Classifier (Learning Demo)
 
-A beginner-friendly machine learning project that scores synthetic payment transactions for elevated risk. It compares a simple logistic regression baseline with a random forest, reports held-out metrics, and explains a single prediction with feature contributions.
+A beginner-friendly machine learning project that scores synthetic payment-like records for an invented elevated-risk label. It compares logistic regression with a random forest, reports held-out metrics, and shows how changing one input affects a model score relative to training-typical inputs.
 
 > Learning demo only. The generated records are synthetic. This is not a fraud detector for real payments and must not be used to approve, decline, or investigate actual transactions.
 
@@ -37,11 +37,13 @@ The app creates its own deterministic synthetic dataset; no download, account, A
 
 ## How the synthetic label works
 
-The data generator assigns a higher probability of a positive label when a transaction has a large amount, a new account, a device mismatch, an unusual country, or a late-night timestamp. It adds randomness so the label is not a perfect rule. These relationships are intentionally invented for teaching and do not describe Minix Fintech or any real payment system.
+The data generator creates a weak signal: about 3% of generated records have a positive label. It assigns a higher probability when a record has a large amount, a new account, a device mismatch, an unusual country, or a late-night timestamp. It adds randomness so the label is not a perfect rule. These relationships are intentionally invented for teaching and do not describe Minix Fintech or any real payment system.
 
 ## Reading the metrics
 
-The test split is stratified. The dashboard shows the positive-class precision and recall, F1, average precision, and a confusion matrix. With imbalanced labels, a high accuracy score can coexist with poor fraud recall, so compare the other measures too. Results vary with the random sample and are not evidence of production performance.
+The test split is stratified. The dashboard shows positive-class precision and recall, F1, average precision, a no-skill average precision baseline (the positive rate in the held-out test split), and a confusion matrix. With imbalanced labels, a high accuracy score can coexist with poor recall, so compare the other measures too. Results vary with the random sample and are not evidence of production performance.
+
+As a reference check on the generator's weak signal, scoring the labels with the generator's true probabilities gave mean average precision of 0.076 (about 0.08) across seeds 197, 1, 2, 3, and 4, using 6,000 records per seed. This is a synthetic generator check, not a model result on real payment data.
 
 ## Interview discussion prompts
 

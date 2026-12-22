@@ -41,8 +41,9 @@ st.subheader("Compare models on a held-out split")
 comparison = pd.DataFrame(
     [{"Model": result.name, **result.metrics} for result in results]
 ).set_index("Model")
+comparison["No-skill AP baseline"] = results[0].no_skill_average_precision
 st.dataframe(comparison.style.format("{:.3f}"), width="stretch")
-st.caption("The test split is held out from fitting. Threshold is 0.50. Metrics are for this synthetic sample only.")
+st.caption("The no-skill average precision baseline is the positive rate in the held-out test split. The test split is held out from fitting. Threshold is 0.50. Metrics are for this synthetic sample only.")
 
 selected_name = st.selectbox("Inspect model", [result.name for result in results])
 selected = next(result for result in results if result.name == selected_name)
@@ -77,9 +78,9 @@ if submitted:
           "card_present": card_present, "channel": channel}]
     )
     score = float(selected.pipeline.predict_proba(row[FEATURES])[:, 1][0])
-    st.metric("Model score for the synthetic elevated-risk label", f"{score:.1%}")
-    st.caption("This is a model probability for the invented label, not a real-world fraud probability.")
-    st.markdown("**Simple local comparison to reference inputs**")
-    st.dataframe(explain_prediction(selected.pipeline, row), width="stretch")
-    st.caption("Each row changes one input to a neutral reference and compares the score. This is not causal and is not a formal feature attribution method.")
+    st.metric("Model score for the synthetic elevated-risk label", f"{score:.3f}")
+    st.caption("This 0 to 1 value is an uncalibrated model score, not a probability. Class weighting can shift the model scores.")
+    st.markdown("**Simple local comparison to training-typical inputs**")
+    st.dataframe(explain_prediction(selected.pipeline, row, selected.reference_values), width="stretch")
+    st.caption("Each row changes one input to its training-split median or most common channel and compares the model score. This is not causal and is not a formal feature attribution method.")
 

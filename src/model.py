@@ -27,6 +27,8 @@ class TrainingResult:
     pipeline: Pipeline
     metrics: dict[str, float]
     matrix: np.ndarray
+    reference_values: dict[str, float | str]
+    no_skill_average_precision: float
     test_rows: pd.DataFrame
 
 
@@ -52,6 +54,12 @@ def train_models(frame: pd.DataFrame, random_state: int = 197) -> list[TrainingR
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.25, random_state=random_state, stratify=y
     )
+    # Compute typical values from training data only. Cast first so medians
+    # remain numeric even for integer-valued features.
+    numeric_training = X_train[NUMERIC].astype(float)
+    reference_values: dict[str, float | str] = numeric_training.median().to_dict()
+    reference_values["channel"] = str(X_train["channel"].mode().iloc[0])
+    no_skill_average_precision = float(y_test.mean())
     candidates = [
         (
             "Logistic regression",
@@ -89,35 +97,41 @@ def train_models(frame: pd.DataFrame, random_state: int = 197) -> list[TrainingR
                 pipeline=pipeline,
                 metrics=metrics,
                 matrix=confusion_matrix(y_test, predictions, labels=[0, 1]),
+                reference_values=reference_values,
+                no_skill_average_precision=no_skill_average_precision,
                 test_rows=X_test.assign(actual=y_test.to_numpy(), score=probabilities).reset_index(drop=True),
             )
         )
     return results
 
 
-def explain_prediction(pipeline: Pipeline, row: pd.DataFrame) -> pd.DataFrame:
-    """Return transparent local changes from a neutral reference prediction.
+def explain_prediction(
+    pipeline: Pipeline, row: pd.DataFrame, reference_values: dict[str, float | str]
+) -> pd.DataFrame:
+    """Compare a row with training-split numeric medians and the common channel.
 
-    For each feature, replace that one value with a typical reference value and
-    show how the model probability changes. This is a simple teaching aid, not a
-    causal explanation or a formal SHAP value.
+    For each feature, replace that one value with its training-typical reference
+    value and show how the uncalibrated model score changes. This is a simple
+    teaching aid, not a causal explanation or a formal SHAP value.
     """
-    base_probability = float(pipeline.predict_proba(row[FEATURES])[:, 1][0])
+    base_score = float(pipeline.predict_proba(row[FEATURES])[:, 1][0])
     reference = row[FEATURES].copy()
+    reference[NUMERIC] = reference[NUMERIC].astype(float)
     for column in NUMERIC:
-        reference.loc[:, column] = 0 if column.endswith("mismatch") or column == "card_present" else 0
-    reference.loc[:, "channel"] = "mobile"
+        reference.loc[:, column] = float(reference_values[column])
+    reference.loc[:, "channel"] = reference_values["channel"]
     changes = []
     for feature in FEATURES:
         comparison = row[FEATURES].copy()
+        comparison[NUMERIC] = comparison[NUMERIC].astype(float)
         comparison.loc[:, feature] = reference.iloc[0][feature]
-        reference_probability = float(pipeline.predict_proba(comparison)[:, 1][0])
+        reference_score = float(pipeline.predict_proba(comparison)[:, 1][0])
         changes.append(
             {
                 "Feature": feature,
                 "Observed value": str(row.iloc[0][feature]),
                 "Reference value": str(reference.iloc[0][feature]),
-                "Change vs. reference (pp)": round((base_probability - reference_probability) * 100, 2),
+                "Change in model score": round(base_score - reference_score, 3),
             }
         )
-    return pd.DataFrame(changes).sort_values("Change vs. reference (pp)", ascending=False)
+    return pd.DataFrame(changes).sort_values("Change in model score", ascending=False)

@@ -10,7 +10,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, precision_score, recall_score
+from sklearn.metrics import accuracy_score, average_precision_score, confusion_matrix, f1_score, precision_score, recall_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -86,6 +86,7 @@ def train_models(frame: pd.DataFrame, random_state: int = 197) -> list[TrainingR
         # The illustrative threshold stays fixed at 0.50 for comparison.
         predictions = (probabilities >= 0.50).astype(int)
         metrics = {
+            "Accuracy": accuracy_score(y_test, predictions),
             "Precision": precision_score(y_test, predictions, zero_division=0),
             "Recall": recall_score(y_test, predictions, zero_division=0),
             "F1": f1_score(y_test, predictions, zero_division=0),

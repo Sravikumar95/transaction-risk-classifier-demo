@@ -11,7 +11,7 @@ A beginner-friendly machine learning project that scores synthetic payment-like 
 - How to split data before fitting preprocessing
 - How to build a scikit-learn pipeline for categorical and numeric features
 - How to compare precision, recall, F1, and average precision
-- How to compare one input at a time with a neutral reference and interpret the resulting score change
+- How to compare one input at a time with training-typical values and interpret the resulting score change
 
 ## Run locally
 
@@ -37,7 +37,7 @@ The app creates its own deterministic synthetic dataset; no download, account, A
 
 ## How the synthetic label works
 
-The data generator creates a weak signal: about 3% of generated records have a positive label. It assigns a higher probability when a record has a large amount, a new account, a device mismatch, an unusual country, or a late-night timestamp. It adds randomness so the label is not a perfect rule. These relationships are intentionally invented for teaching and do not describe Minix Fintech or any real payment system.
+The data generator creates a weak signal: about 3% of generated records have a positive label. It assigns a higher probability when a record has a large amount, a new account, a device mismatch, an unusual country, or a late-night timestamp. It adds randomness so the label is not a perfect rule. These relationships are intentionally invented for teaching and do not describe any real payment system.
 
 ## Reading the metrics
 
@@ -52,12 +52,6 @@ As a reference check on the generator's weak signal, scoring the labels with the
 3. Why should preprocessing be fitted only on the training split?
 4. Which features may be proxies for protected or sensitive attributes?
 5. What extra checks would be needed before any real financial deployment?
-
-## Resume bullet (use after you run and understand it)
-
-Built a beginner-focused transaction risk classification demo in Python using scikit-learn and Streamlit; generated reproducible synthetic data, compared logistic regression with a random forest using precision/recall/F1 and average precision, and added a local prediction explanation.
-
-Adjust the wording to match exactly what you implemented and can explain. Do not present the synthetic metrics as real-world results.
 
 ## License
 

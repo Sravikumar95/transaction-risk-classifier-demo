@@ -26,6 +26,24 @@ def get_data(n: int, random_state: int):
 def get_models(data: pd.DataFrame, random_state: int):
     return train_models(data, random_state)
 
+
+@st.cache_data(show_spinner="Checking five synthetic seeds...")
+def get_seed_summary(n: int) -> pd.DataFrame:
+    seed_rows = []
+    for random_state in [197, 1, 2, 3, 4]:
+        seed_frame = make_dataset(n, random_state)
+        for result in train_models(seed_frame, random_state):
+            seed_rows.append(
+                {
+                    "Model": result.name,
+                    "Recall": result.metrics["Recall"],
+                    "Average precision": result.metrics["Average precision"],
+                }
+            )
+    summary = pd.DataFrame(seed_rows).groupby("Model")[["Recall", "Average precision"]].agg(["mean", "std"])
+    summary.columns = [f"{metric} {statistic}" for metric, statistic in summary.columns]
+    return summary.reset_index()
+
 frame = get_data(rows, int(seed))
 results = get_models(frame, int(seed))
 
@@ -44,6 +62,13 @@ comparison = pd.DataFrame(
 comparison["No-skill AP baseline"] = results[0].no_skill_average_precision
 st.dataframe(comparison.style.format("{:.3f}"), width="stretch")
 st.caption("The no-skill average precision baseline is the positive rate in the held-out test split. The test split is held out from fitting. Threshold is 0.50. Metrics are for this synthetic sample only.")
+st.caption("With about 3% positive labels and a fixed 0.50 threshold, a model may flag no records at all, which gives precision and recall of 0. Average precision ignores the threshold and is the fairer comparison here.")
+
+with st.expander("Check across 5 seeds"):
+    st.caption("This summary uses synthetic data only; it does not describe real payments.")
+    seed_summary = get_seed_summary(rows)
+    numeric_formats = {column: "{:.3f}" for column in seed_summary.columns if column != "Model"}
+    st.dataframe(seed_summary.style.format(numeric_formats), width="stretch")
 
 selected_name = st.selectbox("Inspect model", [result.name for result in results])
 selected = next(result for result in results if result.name == selected_name)
